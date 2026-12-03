@@ -2,7 +2,7 @@
   "projects": [
     {
       "id": 1,
-      "title": "ResolveDesk",
+      "title": "SupportDesk",
       "frontend": [
         "react",
         "tailwindcss",
@@ -13,19 +13,17 @@
         "php"
       ],
       "database": [
-        "mysql",
-        "mongoDB",
-        "redis"
+        "mysql"
       ],
       "license": "GNU GPL 3.0",
-      "summary": "ResolveDesk is a Support Ticket Management System with Enterprise features",
+      "summary": "SupportDesk is a Support Ticket Management System with Enterprise features",
       "pictures": [
         "https://fastly.picsum.photos/id/6/5000/3333.jpg?hmac=pq9FRpg2xkAQ7J9JTrBtyFcp9-qvlu8ycAi7bUHlL7I",
         "https://fastly.picsum.photos/id/5/5000/3334.jpg?hmac=R_jZuyT1jbcfBlpKFxAb0Q3lof9oJ0kREaxsYV3MgCc",
         "https://fastly.picsum.photos/id/8/5000/3333.jpg?hmac=OeG5ufhPYQBd6Rx1TAldAuF92lhCzAhKQKttGfawWuA"
       ],
-      "githubLink": "github.com/ztxyuchenlabs/ResolveDesk",
-      "docsLink": "gitbook.com/ztxyuchenlabs/ResolveDesk",
+      "githubLink": "github.com/ztxyuchenlabs/SupportDesk",
+      "docsLink": "gitbook.com/ztxyuchenlabs/SupportDesk",
       "youtubeLink": "youtube.com/playlist"
     },
     {
