@@ -37,6 +37,8 @@ jobs:
         run: |
           set -eux
           test -s styles.css
+          test -s project.html
+          test -s projects.json
           grep -q 'id="project-search"' projects.html
           grep -q 'id="project-search-input"' projects.html
           grep -q 'function searchProjects' script.js
@@ -45,17 +47,20 @@ jobs:
             echo "Tailwind directives were not compiled."
             exit 1
           fi
+
           mkdir -p _site
-          cp index.html projects.html script.js styles.css projects.json _site/
-          cp -R projects project-page.js _site/
-          test -s _site/project-page.js
-          test -s _site/projects/resolvedesk/project-page.html
-          test -s _site/projects/assetledger/project-page.html
-          test -s _site/projects/theta/project-page.html
-          test -s _site/projects/edulearn/project-page.html
-          echo "Project detail pages and shared data loader verified."
+          cp index.html projects.html project.html script.js styles.css projects.json _site/
+
+          # Confirm the shared JSON-driven project page is part of the deploy artifact.
+          test -s _site/project.html
+          test -s _site/projects.json
+          grep -q 'project-detail-content' _site/project.html
+          grep -q 'project-detail-content' _site/script.js
+
+          echo "Shared project detail page and JSON data verified."
           echo "Files included in Pages artifact:"
           ls -lah _site
+
           grep -q '.project-search' _site/styles.css
           grep -q 'id="project-search"' _site/projects.html
           echo "Search UI, filtering code, and compiled styles verified."
