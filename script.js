@@ -77,7 +77,7 @@
         const card = makeElement("article", "project project-card-link reveal");
         const projectSlug = String(project.title || "project").toLowerCase().trim()
             .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project";
-        const projectUrl = "./projects/" + projectSlug + "/project-page.html";
+        const projectUrl = "./project.html?id=" + encodeURIComponent(project.id ?? projectSlug);
         card.tabIndex = 0;
         card.setAttribute("role", "link");
         card.setAttribute("aria-label", "View " + (project.title || "project") + " project details");
@@ -211,4 +211,94 @@
     }
 
     if (projectList) loadProjects();
+
+    // Render a single shared project detail page from projects.json (?id=PROJECT_ID).
+    const projectDetail = document.getElementById("project-detail-content");
+    if (projectDetail) {
+        const textNode = (tag, className, value) => {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            node.textContent = value == null ? "" : String(value);
+            return node;
+        };
+        const safeList = value => Array.isArray(value) ? value.filter(item => typeof item === "string" && item.trim()) : [];
+        const renderDetail = project => {
+            projectDetail.replaceChildren();
+            if (!project) {
+                projectDetail.append(textNode("p", "project-detail-status", "Project not found. Return to the projects page and choose another project."));
+                return;
+            }
+            const shell = textNode("div", "project-detail-shell", "");
+            const back = textNode("a", "project-back", "← Back to all projects");
+            back.href = "projects.html";
+            shell.append(back);
+            const header = textNode("header", "project-detail-header", "");
+            header.append(textNode("p", "eyebrow", project.license || "PROJECT"));
+            header.append(textNode("h1", "", project.title || "Untitled project"));
+            header.append(textNode("p", "project-detail-summary", project.summary || "Project details coming soon."));
+            shell.append(header);
+
+            const pictures = safeList(project.pictures).map(safeExternalUrl).filter(Boolean);
+            if (pictures.length) {
+                const gallery = textNode("div", "project-detail-gallery", "");
+                pictures.forEach((url, index) => {
+                    const image = document.createElement("img");
+                    image.src = url;
+                    image.alt = (project.title || "Project") + " screenshot " + (index + 1);
+                    image.loading = index === 0 ? "eager" : "lazy";
+                    image.decoding = "async";
+                    gallery.append(image);
+                });
+                shell.append(gallery);
+            }
+
+            const stack = textNode("section", "project-detail-section", "");
+            stack.append(textNode("h2", "", "Technology stack"));
+            const meta = textNode("div", "project-detail-meta", "");
+            [["FRONTEND", project.frontend], ["BACKEND", project.backend], ["DATABASE", project.database]].forEach(([label, values]) => {
+                const item = textNode("div", "", "");
+                item.append(textNode("strong", "", label));
+                item.append(textNode("span", "", safeList(values).join(", ") || "Not specified"));
+                meta.append(item);
+            });
+            stack.append(meta);
+            shell.append(stack);
+
+            const linkItems = [["githubLink", "GitHub ↗"], ["docsLink", "Documentation ↗"], ["youtubeLink", "YouTube ↗"]];
+            const validLinks = linkItems.map(([key, label]) => ({label, href: safeExternalUrl(project[key])})).filter(item => item.href);
+            if (validLinks.length) {
+                const section = textNode("section", "project-detail-section", "");
+                section.append(textNode("h2", "", "Project links"));
+                const actions = textNode("div", "project-detail-links", "");
+                validLinks.forEach(item => {
+                    const link = textNode("a", "", item.label);
+                    link.href = item.href;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    actions.append(link);
+                });
+                section.append(actions);
+                shell.append(section);
+            }
+            projectDetail.append(shell);
+        };
+
+        (async () => {
+            try {
+                const response = await fetch("./projects.json", {cache: "no-cache"});
+                if (!response.ok) throw new Error("Could not load projects.json (" + response.status + ")");
+                const data = await response.json();
+                if (!data || !Array.isArray(data.projects)) throw new Error("projects.json must contain a projects array.");
+                const requestedId = new URLSearchParams(window.location.search).get("id");
+                const selected = data.projects.find(project => String(project.id) === requestedId)
+                    || data.projects.find(project => String(project.title || "").toLowerCase() === String(requestedId || "").toLowerCase());
+                renderDetail(selected);
+                if (selected) document.title = (selected.title || "Project") + " — ZtxYuchenLabs";
+            } catch (error) {
+                console.error("Project detail loading failed:", error);
+                projectDetail.replaceChildren(textNode("p", "project-detail-status", "Project details couldn't be loaded. Please try again later."));
+            }
+        })();
+    }
+
 })();
